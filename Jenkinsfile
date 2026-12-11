@@ -21,6 +21,7 @@ pipeline {
             }
         }
 
+
         stage('Build Frontend') { 
             steps {
                 sh 'docker build -t ${FRONTEND_IMAGE}:${BUILD_NUMBER} ./frontend'
