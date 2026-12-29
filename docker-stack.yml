@@ -1,0 +1,72 @@
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    configs:
+      - source: init_sql
+        target: /docker-entrypoint-initdb.d/01-init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ecommerce-network
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      restart_policy:
+        condition: any
+
+  backend:
+    image: adhamgamal74/ecommerce-backend:v1
+    env_file:
+      - ./.env
+    environment:
+      PORT: 5000
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    networks:
+      - ecommerce-network
+    deploy:
+      replicas: 3
+      restart_policy:
+        condition: any
+        delay: 5s
+      update_config:
+        parallelism: 1
+        delay: 10s
+        order: start-first
+        failure_action: rollback
+
+  frontend:
+    image: adhamgamal74/ecommerce-frontend:v1
+    ports:
+      - "3000:80"
+    networks:
+      - ecommerce-network
+    deploy:
+      replicas: 3
+      restart_policy:
+        condition: any
+
+networks:
+  ecommerce-network:
+    driver: overlay
+
+volumes:
+  postgres_data:
+
+configs:
+  init_sql:
+    file: ./backend/database.sql

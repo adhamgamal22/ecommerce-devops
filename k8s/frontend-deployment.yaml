@@ -5,7 +5,7 @@ metadata:
   name: frontend
   namespace: ecommerce
 spec:
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app: frontend
@@ -18,6 +18,13 @@ spec:
         - name: frontend
           image: adhamgamal74/devops-project-frontend:v1
           imagePullPolicy: Always
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
           ports:
             - containerPort: 80
           readinessProbe:
@@ -31,5 +38,4 @@ spec:
               path: /
               port: 80
             initialDelaySeconds: 15
-            periodSeconds: 10
-
+            periodSeconds: 10 
